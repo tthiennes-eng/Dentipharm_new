@@ -7,6 +7,8 @@ import 'screens/bibliography_page.dart';
 import 'screens/onboarding_page.dart';
 import 'screens/negatoscope_page.dart';
 import 'data/pharmacology_data.dart';
+import 'data/research_data.dart';
+import 'package:flutter/services.dart';
 
 // --- Variáveis e Configurações Globais ---
 
@@ -1851,6 +1853,174 @@ class _MedicineDetailPageState extends State<MedicineDetailPage> {
     );
   }
 
+  /// Cartão expansível com o mesmo visual da seção "Saiba Mais".
+  Widget _buildHighlightCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required List<Widget> children,
+  }) {
+    return Card(
+      elevation: 2,
+      margin: const EdgeInsets.only(bottom: 12.0),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: widget.categoryColor.withValues(alpha: 0.6), width: 1.2),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        leading: Icon(icon, color: widget.categoryColor),
+        title: Text(
+          title,
+          style: TextStyle(fontWeight: FontWeight.bold, color: widget.categoryColor),
+        ),
+        subtitle: Text(subtitle),
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 12.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _numberBadge(int number) {
+    return Container(
+      width: 26,
+      height: 26,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: widget.categoryColor.withValues(alpha: 0.15),
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        '$number',
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+          color: widget.categoryColor,
+        ),
+      ),
+    );
+  }
+
+  /// Seção "Pesquisas Relacionadas": resumo curto de cada estudo publicado.
+  Widget _buildResearchSection(BuildContext context) {
+    final studies = researchData[widget.medicine.name];
+    if (studies == null || studies.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.grey[300] : Colors.grey[800];
+
+    return _buildHighlightCard(
+      icon: Icons.science_rounded,
+      title: 'Pesquisas Relacionadas',
+      subtitle: 'Resumo de estudos científicos publicados',
+      children: [
+        for (var i = 0; i < studies.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _numberBadge(i + 1),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    studies[i].summary,
+                    textAlign: TextAlign.justify,
+                    style: TextStyle(fontSize: 15, height: 1.4, color: textColor),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        Text(
+          'Os números correspondem às citações completas na seção Referências.',
+          style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: Colors.grey[500]),
+        ),
+      ],
+    );
+  }
+
+  /// Seção "Referências": citação completa (Vancouver) de cada estudo.
+  Widget _buildReferencesSection(BuildContext context) {
+    final studies = researchData[widget.medicine.name];
+    if (studies == null || studies.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.grey[300] : Colors.grey[800];
+
+    return _buildHighlightCard(
+      icon: Icons.library_books_rounded,
+      title: 'Referências',
+      subtitle: 'Fontes das pesquisas relacionadas',
+      children: [
+        for (var i = 0; i < studies.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _numberBadge(i + 1),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SelectableText(
+                        studies[i].reference,
+                        style: TextStyle(fontSize: 14, height: 1.4, color: textColor),
+                      ),
+                      if (studies[i].url.isNotEmpty)
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SelectableText(
+                                studies[i].url,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: widget.categoryColor,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.copy_rounded, size: 18),
+                              tooltip: 'Copiar link',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () {
+                                Clipboard.setData(ClipboardData(text: studies[i].url));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Link copiado'),
+                                    duration: Duration(seconds: 2),
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1941,6 +2111,8 @@ class _MedicineDetailPageState extends State<MedicineDetailPage> {
               Icons.swap_horiz,
             ),
             _buildSaibaMaisSection(context),
+            _buildResearchSection(context),
+            _buildReferencesSection(context),
           ],
         ),
       ),
