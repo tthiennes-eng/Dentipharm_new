@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'screens/bibliography_page.dart';
 import 'screens/onboarding_page.dart';
 import 'screens/negatoscope_page.dart';
+import 'data/pharmacology_data.dart';
 
 // --- Variáveis e Configurações Globais ---
 
@@ -1768,6 +1769,88 @@ class _MedicineDetailPageState extends State<MedicineDetailPage> {
     );
   }
 
+  /// Seção "Saiba Mais": mecanismo de ação e farmacodinâmica detalhados.
+  Widget _buildSaibaMaisSection(BuildContext context) {
+    final info = pharmacologyData[widget.medicine.name];
+    if (info == null) {
+      return const SizedBox.shrink();
+    }
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.grey[300] : Colors.grey[800];
+
+    Widget subsection(String title, String content, IconData icon) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 18, color: widget.categoryColor),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: widget.categoryColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              content,
+              textAlign: TextAlign.justify,
+              style: TextStyle(fontSize: 15, height: 1.4, color: textColor),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Card(
+      elevation: 2,
+      margin: const EdgeInsets.only(bottom: 12.0),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: widget.categoryColor.withValues(alpha: 0.6), width: 1.2),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        leading: Icon(Icons.school_rounded, color: widget.categoryColor),
+        title: Text(
+          'Saiba Mais',
+          style: TextStyle(fontWeight: FontWeight.bold, color: widget.categoryColor),
+        ),
+        subtitle: const Text('Mecanismo de ação e farmacodinâmica'),
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                subsection('Classe Farmacológica', info.drugClass, Icons.category_rounded),
+                subsection('Mecanismo de Ação', info.mechanism, Icons.biotech_rounded),
+                subsection('Farmacodinâmica', info.pharmacodynamics, Icons.insights_rounded),
+                subsection('Relevância na Odontologia', info.clinicalNotes, Icons.medical_services_rounded),
+                Text(
+                  'Conteúdo de caráter educativo. Não substitui a avaliação clínica individualizada nem as bulas e diretrizes oficiais.',
+                  style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: Colors.grey[500]),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1857,6 +1940,7 @@ class _MedicineDetailPageState extends State<MedicineDetailPage> {
               widget.medicine.interactions,
               Icons.swap_horiz,
             ),
+            _buildSaibaMaisSection(context),
           ],
         ),
       ),
