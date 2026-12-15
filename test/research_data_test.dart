@@ -49,6 +49,10 @@ void main() {
     expect(find.text('Pesquisas Relacionadas'), findsOneWidget);
     expect(find.text('Referências'), findsOneWidget);
 
+    for (final tile in tester.widgetList<ExpansionTile>(find.byType(ExpansionTile))) {
+      expect(tile.subtitle, isNull);
+    }
+
     await tester.scrollUntilVisible(find.text('Pesquisas Relacionadas'), 200);
     await tester.tap(find.text('Pesquisas Relacionadas'));
     await tester.pumpAndSettle();

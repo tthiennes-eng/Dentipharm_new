@@ -1829,7 +1829,6 @@ class _MedicineDetailPageState extends State<MedicineDetailPage> {
           'Saiba Mais',
           style: TextStyle(fontWeight: FontWeight.bold, color: widget.categoryColor),
         ),
-        subtitle: const Text('Mecanismo de ação e farmacodinâmica'),
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 8.0),
@@ -1857,7 +1856,6 @@ class _MedicineDetailPageState extends State<MedicineDetailPage> {
   Widget _buildHighlightCard({
     required IconData icon,
     required String title,
-    required String subtitle,
     required List<Widget> children,
   }) {
     return Card(
@@ -1875,7 +1873,6 @@ class _MedicineDetailPageState extends State<MedicineDetailPage> {
           title,
           style: TextStyle(fontWeight: FontWeight.bold, color: widget.categoryColor),
         ),
-        subtitle: Text(subtitle),
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 12.0),
@@ -1922,7 +1919,6 @@ class _MedicineDetailPageState extends State<MedicineDetailPage> {
     return _buildHighlightCard(
       icon: Icons.science_rounded,
       title: 'Pesquisas Relacionadas',
-      subtitle: 'Resumo de estudos científicos publicados',
       children: [
         for (var i = 0; i < studies.length; i++)
           Padding(
@@ -1963,7 +1959,6 @@ class _MedicineDetailPageState extends State<MedicineDetailPage> {
     return _buildHighlightCard(
       icon: Icons.library_books_rounded,
       title: 'Referências',
-      subtitle: 'Fontes das pesquisas relacionadas',
       children: [
         for (var i = 0; i < studies.length; i++)
           Padding(
